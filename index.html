@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f7d5b">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha rotina</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2421;--mut:#6b726d;--ac:#2f7d5b;--ln:#e3e1da;--done:#9aa39d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a18;--card:#202522;--tx:#ecefec;--mut:#98a09a;--ac:#58c496;--ln:#2e3531;--done:#6a736d}}
+:root[data-theme="dark"]{--bg:#161a18;--card:#202522;--tx:#ecefec;--mut:#98a09a;--ac:#58c496;--ln:#2e3531;--done:#6a736d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:16px}
+.days{display:flex;gap:6px;margin-bottom:16px}
+.d{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 0;font:inherit;font-size:13px;text-align:center;cursor:pointer}
+.d b{display:block;font-size:15px}
+.d.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.d.hoje b::after{content:" •";color:var(--ac)}
+.d.ok{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{height:8px;background:var(--ln);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.prog{font-size:13px;color:var(--mut);margin-bottom:16px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;color:var(--tx);font:inherit}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ln);display:grid;place-items:center;font-size:16px;color:#fff}
+.item.on .box{background:var(--ac);border-color:var(--ac)}
+.item.on .t{color:var(--done);text-decoration:line-through}
+.t{flex:1}.h{font-size:13px;color:var(--mut);display:block}
+.tag{font-size:11px;color:var(--mut);border:1px solid var(--ln);border-radius:99px;padding:2px 8px}
+.free{color:var(--mut);font-size:14px;margin-top:14px;text-align:center}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Minha rotina</h1>
+<div class="sub" id="sub"></div>
+<div class="days" id="days"></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="prog" id="prog"></div>
+<div id="list"></div>
+<div class="free" id="free"></div>
+<div class="note" id="note"></div>
+</main>
+<script>
+var DIAS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+var NOMES=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+var CS={t:"C# / programação",c:"CNH teórica",x:"Xadrez"};
+var PLANO=[
+ [["C# · 1h30","20:00","c1"]],
+ [["CNH · 1h","20:00","c2"],["Futebol (se for)","21:00","f",1]],
+ [["C# · 1h30","20:00","c3"]],
+ [["CNH · 1h","20:00","c4"],["Xadrez · 30 min","21:00","x1"]],
+ [["Xadrez · 45 min (só se tiver energia)","livre","x2",1]],
+ [["C# · 2h","manhã","c5"],["CNH · 1h","depois do C#","c6"]],
+ [["Xadrez · 1h (aula gravada + prática)","manhã/tarde","x3"],["Olhar a semana · 15 min","noite","r"]]
+];
+var SONO=["Dormir às 23:30","","s"];
+var hoje=new Date(),ix=(hoje.getDay()+6)%7,sel=ix,state={},ref=null,ls=false;
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dataDe(i){var d=new Date(hoje);d.setDate(hoje.getDate()-ix+i);return d}
+function itens(i){return PLANO[i].concat([SONO])}
+function key(i,id){return iso(dataDe(i))+"|"+id}
+function feito(i){var it=itens(i).filter(function(x){return !x[3]});return it.length&&it.every(function(x){return state[key(i,x[2])]})}
+function render(){
+ var dv=document.getElementById("days");dv.innerHTML="";
+ DIAS.forEach(function(n,i){var b=document.createElement("button");b.className="d"+(i==sel?" sel":"")+(i==ix?" hoje":"")+(feito(i)?" ok":"");
+  b.innerHTML="<b></b>"+dataDe(i).getDate();b.firstChild.textContent=n;b.onclick=function(){sel=i;render()};dv.appendChild(b)});
+ document.getElementById("sub").textContent=NOMES[sel]+", "+dataDe(sel).getDate()+"/"+(dataDe(sel).getMonth()+1);
+ var L=document.getElementById("list");L.innerHTML="";var it=itens(sel),tot=0,ok=0;
+ it.forEach(function(x){var k=key(sel,x[2]),on=!!state[k];if(!x[3]){tot++;if(on)ok++}
+  var b=document.createElement("button");b.className="item"+(on?" on":"");
+  var bx=document.createElement("span");bx.className="box";bx.textContent=on?"✓":"";
+  var t=document.createElement("span");t.className="t";t.textContent=x[0];
+  var h=document.createElement("span");h.className="h";h.textContent=x[1];if(x[1])t.appendChild(h);
+  b.appendChild(bx);b.appendChild(t);if(x[3]){var g=document.createElement("span");g.className="tag";g.textContent="opcional";b.appendChild(g)}
+  b.onclick=function(){state[k]=!state[k];save();render()};L.appendChild(b)});
+ document.getElementById("bar").style.width=(tot?ok/tot*100:0)+"%";
+ document.getElementById("prog").textContent=ok+" de "+tot+" feitos";
+ document.getElementById("free").textContent=ok==tot?"Tudo feito. A noite livre é merecida.":"Depois do bloco, o resto da noite é livre, sem culpa.";
+ document.getElementById("note").textContent="Salvo neste aparelho.";
+}
+function save(){try{localStorage.setItem("rotina",JSON.stringify(state))}catch(e){}}
+try{var s=localStorage.getItem("rotina");if(s)state=JSON.parse(s)||{}}catch(e){}
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
