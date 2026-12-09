@@ -52,14 +52,15 @@ h1{font-size:22px;margin:0 0 2px}
 var DIAS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 var NOMES=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 var CS={t:"C# / programação",c:"CNH teórica",x:"Xadrez"};
+var TEMA="Tema atual: 1 · aulas iniciais #Z01 a #Z08";
 var PLANO=[
- [["C# · 1h30","20:00","c1"]],
- [["CNH · 1h","20:00","c2"],["Futebol (se for)","21:00","f",1]],
- [["C# · 1h30","20:00","c3"]],
- [["CNH · 1h","20:00","c4"],["Xadrez · 30 min","21:00","x1"]],
- [["Xadrez · 45 min (só se tiver energia)","livre","x2",1]],
+ [["C# · 1h30","20:00","c1"],["Xadrez · cálculo 10 min","transporte · temas de mate (mate em 1 → mate em 2 → temas)","xc"],["Xadrez · prática 20 min","transporte · partida 10+5 e 2 min de coordenadas","xp"]],
+ [["CNH · 1h","20:00","c2"],["Xadrez · cálculo 15 min","transporte · tática livre, sem saber o tema","xc"],["Xadrez · estudo 45 min","transporte · aula ao vivo ou gravada. "+TEMA,"xe"],["Futebol (se for)","21:00","f",1]],
+ [["C# · 1h30","20:00","c3"],["Xadrez · cálculo 10 min","transporte · ataque duplo na visão do adversário","xc"],["Xadrez · prática 20 min","transporte · partida 10+5 e 2 min de coordenadas","xp"]],
+ [["CNH · 1h","20:00","c4"],["Xadrez · cálculo 15 min","transporte · tática livre, sem saber o tema","xc"],["Xadrez · estudo 45 min","transporte · "+TEMA,"xe"]],
+ [["Xadrez · cálculo 10 min","transporte · ataque descoberto na visão do adversário","xc"],["Xadrez · prática 20 min","transporte · partida 10+5","xp"]],
  [["C# · 2h","manhã","c5"],["CNH · 1h","depois do C#","c6"]],
- [["Xadrez · 1h (aula gravada + prática)","manhã/tarde","x3"],["Olhar a semana · 15 min","noite","r"]]
+ [["Xadrez · cálculo 10 min","manhã/tarde · tática livre","xc"],["Xadrez · prática 20 min","partida 10+5","xp"],["Xadrez · estudo 30 min",TEMA,"xe"],["Olhar a semana · 15 min","noite","r"]]
 ];
 var SONO=["Dormir às 23:30","","s"];
 var hoje=new Date(),ix=(hoje.getDay()+6)%7,sel=ix,state={},ref=null,ls=false;
